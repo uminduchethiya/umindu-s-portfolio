@@ -1,77 +1,47 @@
-// eslint-disable-next-line no-unused-vars
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './layouts/Layouts';
 import Home from './pages/home';
-import About from './pages/About';
-import Services from './pages/Services';
-import Contact from './pages/Contact';
-import Careers from './pages/Careers';
-import CaseStudies from './pages/CaseStudies';
 
-// Dynamically add Google Fonts
-const fonts = [
-  'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap',
-  'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap',
-  'https://fonts.googleapis.com/css2?family=Lora:wght@400;700&display=swap',
-  'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap',
-];
+const legacyToSection = {
+  '/about': '#about',
+  '/services': '#projects',
+  '/contact': '#contact',
+  '/careers': '#contact',
+  '/case-studies': '#projects',
+};
 
-fonts.forEach((href) => {
-  const link = document.createElement('link');
-  link.href = href;
-  link.rel = 'stylesheet';
-  document.head.appendChild(link);
-});
+function LegacyRedirect() {
+  const location = useLocation();
+  const hash = legacyToSection[location.pathname] || '#hero';
+
+  useEffect(() => {
+    const id = hash.replace('#', '');
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [hash, location.pathname]);
+
+  return <Home />;
+}
 
 const App = () => {
   return (
-      <Router>
-        <Layout>
-          <AnimatePresence mode="wait">
-            <Routes>
-              <Route path="/" element={<PageWrapper><Home /></PageWrapper>} />
-              <Route path="/about" element={<PageWrapper><About /></PageWrapper>} />
-              <Route path="/services" element={<PageWrapper><Services /></PageWrapper>} />
-              <Route path="/contact" element={<PageWrapper><Contact /></PageWrapper>} />
-              <Route path="/careers" element={<PageWrapper><Careers /></PageWrapper>} />
-              <Route path="/case-studies" element={<PageWrapper><CaseStudies /></PageWrapper>} />
-            </Routes>
-          </AnimatePresence>
-        </Layout>
-      </Router>
+    <Router>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<LegacyRedirect />} />
+          <Route path="/services" element={<LegacyRedirect />} />
+          <Route path="/contact" element={<LegacyRedirect />} />
+          <Route path="/careers" element={<LegacyRedirect />} />
+          <Route path="/case-studies" element={<LegacyRedirect />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Layout>
+    </Router>
   );
-};
-
-import { motion } from 'framer-motion';
-
-// eslint-disable-next-line react/prop-types
-const PageWrapper = ({ children }) => {
-  const pageVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -50 },
-  };
-
-  const pageTransition = {
-    duration: 0.5,
-    ease: 'easeInOut',
-  };
-
-  return (
-      <motion.div
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          variants={pageVariants}
-          transition={pageTransition}
-      >
-        {children}
-      </motion.div>
-
-  );
-
 };
 
 export default App;

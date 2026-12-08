@@ -1,106 +1,68 @@
-import { useState, useEffect } from "react";
-import { FaFacebookF, FaInstagram, FaLinkedinIn, FaTwitter } 
-from "react-icons/fa";
-import Logo from "../assets/img/logo2.png";
-import { Link } from "react-router-dom";
+import { Github, Linkedin } from 'lucide-react';
+import { siteMeta, navLinks } from '../data/portfolio';
 
 const Footer = () => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100; // Stop at 100%
-        }
-        return prev + 10;
-      });
-    }, 200); // Simulate progress increment every 200ms
-
-    return () => clearInterval(interval);
-  }, []);
+  const scrollTo = (href) => {
+    const id = href.replace('#', '');
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <footer className="bg-assest-1 border-t font-roboto">
-      <div className="container mx-auto px-4 py-6">
-        {/* Progress Bar */}
-        <div className="flex flex-col md:flex-row gap-4 md:gap-12">
-          <div className="w-full mt-4 md:w-1/4 md:mt-6">
-            <div className="bg-assest-1 h-2 w-full relative">
-              <div
-                style={{ width: `${progress}%` }}
-                className="h-full bg-gradient-to-r from-footer to-button transition-all rounded-full duration-200"
-              ></div>
-            </div>
+    <footer className="border-t border-border bg-bg-primary font-sans">
+      <div className="container mx-auto px-4 py-10">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="text-center md:text-left">
+            <button
+              type="button"
+              onClick={() => scrollTo('#hero')}
+              className="text-text-primary font-bold text-lg hover:text-accent transition-colors"
+            >
+              {siteMeta.name}
+            </button>
+            <p className="text-text-muted text-sm mt-1">{siteMeta.title}</p>
           </div>
 
-          <div className="w-full mt-2 md:w-3/4 md:mt-6 ">
-            <div className="bg-gray-200 h-2 w-full rounded-full relative"></div>
-          </div>
-        </div>
-
-        {/* Footer Content */}
-        <div className="flex flex-col md:flex-row items-center justify-between mt-6">
-          {/* Logo and Title */}
-          <div className="flex items-center space-x-2">
-            <img src={Logo} alt="Logo" className="w-36 h-36" />
-            <div className="text-center md:text-left">
-              {/* <p className="font-semibold text-teal-700">Sterling</p>
-                  <p className="text-sm text-gray-600">Software Solution</p> */}
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="flex flex-col items-center md:flex-row justify-center mt-4 md:mt-0 space-y-4 md:space-y-0 md:space-x-6 text-sm text-assest-2 font-bold">
-            <Link to="/" className="hover:text-text-dark">
-              HOME
-            </Link>
-            <Link to="/about" className="hover:text-text-dark">
-              ABOUT US
-            </Link>
-            <Link to="/services" className="hover:text-text-dark">
-              SERVICES
-            </Link>
-            <Link to="/contact" className="hover:text-text-dark">
-              CONTACT US
-            </Link>
+          <nav aria-label="Footer navigation">
+            <ul className="flex flex-wrap justify-center gap-4 text-sm">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <button
+                    type="button"
+                    onClick={() => scrollTo(link.href)}
+                    className="text-text-muted hover:text-accent transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </nav>
 
-          {/* Social Media Icons */}
-          <div className="flex justify-center space-x-4 text-assest-1 mt-4 md:mt-0">
+          <div className="flex gap-3">
             <a
-              href="#"
-              className="p-2 rounded-full bg-button hover:bg-button-hover hover:text-assest-1 transition-colors"
+              href={siteMeta.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-lg border border-border text-text-muted hover:text-accent hover:border-accent/50 transition-colors"
+              aria-label="LinkedIn"
             >
-              <FaFacebookF className="text-xl" />
+              <Linkedin size={18} />
             </a>
             <a
-              href="#"
-              className="p-2 rounded-full  bg-button hover:bg-button-hover hover:text-assest-1 transition-colors"
+              href={siteMeta.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-lg border border-border text-text-muted hover:text-accent hover:border-accent/50 transition-colors"
+              aria-label="GitHub"
             >
-              <FaInstagram className="text-xl" />
-            </a>
-            <a
-              href="#"
-              className="p-2 rounded-full  bg-button hover:bg-button-hover hover:text-assest-1 transition-colors"
-            >
-              <FaLinkedinIn className="text-xl" />
-            </a>
-            <a
-              href="#"
-              className="p-2 rounded-full  bg-button hover:bg-button-hover hover:text-assest-1 transition-colors"
-            >
-              <FaTwitter className="text-xl" />
+              <Github size={18} />
             </a>
           </div>
         </div>
       </div>
-      {/* Bottom Section: Copyright */}
-      <div className="border-t border-gray-300 h-10 bg-button flex items-center justify-center">
-        <p className="text-[10px] sm:text-xs md:text-sm  font-bold text-assest-1 text-center">
-          &copy; 2025 Copyrights by uminduchethiya@gmail.com All Rights
-          Reserved.
+      <div className="border-t border-border py-4">
+        <p className="text-center text-text-muted text-xs md:text-sm">
+          © {new Date().getFullYear()} {siteMeta.name}. All rights reserved.
         </p>
       </div>
     </footer>

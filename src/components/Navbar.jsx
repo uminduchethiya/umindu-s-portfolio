@@ -1,207 +1,130 @@
-// eslint-disable-next-line no-unused-vars
-import React, { useState, useEffect } from "react";
-import { NavLink } from "react-router-dom"; // Use NavLink for active link styling
-import { FaBars, FaTimes } from "react-icons/fa";
-import Logo from "../assets/img/logo4.png";
+import { useState, useEffect, useCallback } from 'react';
+import { FaBars, FaTimes } from 'react-icons/fa';
+import { siteMeta, navLinks } from '../data/portfolio';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
 
-  // Function to toggle the mobile menu
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+  const handleNavClick = (href) => {
+    closeMobileMenu();
+    const id = href.replace('#', '');
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Function to close the mobile menu when a link is clicked
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-  };
-
-  // Close the mobile menu when screen width exceeds 768px (for desktop)
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setIsMobileMenuOpen(false); // Close mobile menu on desktop size
-      }
+      if (window.innerWidth >= 768) setIsMobileMenuOpen(false);
     };
-
-    // Add resize event listener
-    window.addEventListener("resize", handleResize);
-
-    // Cleanup on component unmount
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const updateActiveSection = useCallback(() => {
+    const sections = navLinks.map((link) => link.href.replace('#', ''));
+    let current = sections[0];
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 120) {
+        current = id;
+      }
+    }
+    setActiveSection(current);
+  }, []);
+
+  useEffect(() => {
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    return () => window.removeEventListener('scroll', updateActiveSection);
+  }, [updateActiveSection]);
+
   return (
-    <nav className="bg-bg-dark text-text-light shadow-md  font-roboto fixed z-50 w-full">
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        {/* Logo */}
-        {/* <img src={Logo} alt="" className="w-32 " /> */}
-
-        {/* Mobile Menu Toggle */}
-        <button
-          className="text-2xl md:hidden focus:outline-none text-text-dark"
-          onClick={toggleMobileMenu}
-        >
-          {isMobileMenuOpen ? <FaBars /> : <FaBars />}
-        </button>
-
-        {/* Links for desktop */}
-        <div className="hidden md:flex lg:space-x-16 md:space-x-5 items-center">
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Home
-          </NavLink>
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            About
-          </NavLink>
-          <NavLink
-            to="/services"
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Services
-          </NavLink>
-          {/* <NavLink
-            to="/case-studies"
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Case Studies
-          </NavLink>
-          <NavLink
-            to="/careers"
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Careers
-          </NavLink> */}
-          <NavLink
-            to="/contact"
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Contact Us
-          </NavLink>
-        </div>
-
-
-      </div>
-
-      {/* Mobile Menu Overlay */}
-      <div
-        className={`${isMobileMenuOpen ? "fixed top-0 left-0 w-full h-full bg-black opacity-30 z-40 translate-x-0 duration-500" : "fixed top-0 left-0 w-full h-full bg-black opacity-30 z-40 -translate-x-full duration-700"} transform transition-transform  ease-in-out`}
-        onClick={toggleMobileMenu} // Close the menu when clicking on the overlay
-      ></div>
-
-      {/* Mobile Menu */}
-      <div
-        className={`fixed top-0 left-0 h-full w-2/3 bg-bg-dark text-text-light transform transition-transform  ease-in-out ${isMobileMenuOpen ? "translate-x-0 duration-700" : "-translate-x-full duration-500"} z-50`}
+    <header>
+      <nav
+        className="bg-bg-primary/90 backdrop-blur-md border-b border-border font-sans fixed z-50 w-full"
+        aria-label="Main navigation"
       >
-        <div className="p-4 flex flex-col gap-4">
+        <div className="container mx-auto px-4 h-16 flex justify-between items-center">
           <button
-            className="text-2xl focus:outline-none mb-4 flex justify-end"
-            onClick={toggleMobileMenu}
+            type="button"
+            onClick={() => handleNavClick('#hero')}
+            className="text-text-primary font-bold text-lg tracking-tight hover:text-accent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded"
           >
-            <FaTimes />
+            {siteMeta.name.split(' ')[0]}
+            <span className="text-accent">.</span>
           </button>
-          <NavLink
-            to="/"
-            onClick={closeMobileMenu}  // Close menu on link click
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Home
-          </NavLink>
-          <NavLink
-            to="/about"
-            onClick={closeMobileMenu}  // Close menu on link click
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            About
-          </NavLink>
-          <NavLink
-            to="/services"
-            onClick={closeMobileMenu}  // Close menu on link click
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Services
-          </NavLink>
-          {/* <NavLink
-            to="/case-studies"
-            onClick={closeMobileMenu}  // Close menu on link click
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Case Studies
-          </NavLink>
-          <NavLink
-            to="/careers"
-            onClick={closeMobileMenu}  // Close menu on link click
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Careers
-          </NavLink> */}
-          <NavLink
-            to="/contact"
-            onClick={closeMobileMenu}  // Close menu on link click
-            className={({ isActive }) =>
-              isActive
-                ? "text-text-dark hover:text-text-dark font-bold transition duration-300"
-                : "hover:text-text-dark font-bold transition duration-300"
-            }
-          >
-            Contact Us
-          </NavLink>
-        </div>
-      </div>
 
-    </nav>
+          <button
+            type="button"
+            className="text-2xl md:hidden text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded p-1"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+          >
+            {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
+          </button>
+
+          <ul className="hidden md:flex items-center gap-1">
+            {navLinks.map((link) => {
+              const id = link.href.replace('#', '');
+              const isActive = activeSection === id;
+              return (
+                <li key={link.href}>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick(link.href)}
+                    className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      isActive
+                        ? 'text-accent bg-accent/10'
+                        : 'text-text-muted hover:text-text-primary'
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div
+          className={`${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'} fixed inset-0 bg-black/50 z-40 md:hidden transition-opacity`}
+          onClick={closeMobileMenu}
+          aria-hidden={!isMobileMenuOpen}
+        />
+
+        <div
+          id="mobile-menu"
+          className={`fixed top-0 right-0 h-full w-[min(100%,280px)] bg-bg-primary border-l border-border z-50 md:hidden transform transition-transform duration-300 ${
+            isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          <div className="p-5 flex flex-col gap-1 pt-20">
+            {navLinks.map((link) => {
+              const id = link.href.replace('#', '');
+              const isActive = activeSection === id;
+              return (
+                <button
+                  key={link.href}
+                  type="button"
+                  onClick={() => handleNavClick(link.href)}
+                  className={`text-left px-4 py-3 rounded-lg font-medium transition-colors ${
+                    isActive
+                      ? 'text-accent bg-accent/10'
+                      : 'text-text-muted hover:text-text-primary hover:bg-surface'
+                  }`}
+                >
+                  {link.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+    </header>
   );
 };
 
